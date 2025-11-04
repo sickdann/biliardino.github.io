@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Torneo Biliardino - Andata & Ritorno</title>
+<style>
+body { font-family: Arial; margin: 0; background: #f4f4f4; }
+header { background: #2c3e50; color: white; text-align: center; padding: 20px; }
+section { background: white; margin: 20px auto; padding: 20px; border-radius: 8px; max-width: 1200px; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+th { background: #34495e; color: white; }
+.casa { background: #3498db; color: white; }  /* BLU = CASA */
+.trasferta { background: #e74c3c; color: white; } /* ROSSO = TRASFERTA */
+button { background: #27ae60; color: white; border: none; padding: 6px 12px; cursor: pointer; }
+button:hover { background: #2ecc71; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>Torneo Biliardino Aziendale</h1>
+<p>Andata (blu in casa) / Ritorno (rosso in trasferta)</p>
+</header>
+
+<section>
+<h2>Classifica</h2>
+<table id="classifica">
+<thead>
+<tr>
+<th>Coppia</th>
+<th>Giocate</th>
+<th>Vittorie</th>
+<th>Pareggi</th>
+<th>Sconfitte</th>
+<th>Punti</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</section>
+
+<section>
+<h2>📅 Calendario Partite (Andata + Ritorno)</h2>
+<table id="calendario">
+<thead>
+<tr>
+<th>#</th>
+<th>Coppia in Casa (BLU)</th>
+<th>Coppia in Trasferta (ROSSO)</th>
+<th>Risultato</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</section>
+
+<script>
+// --- COPPIE ---
+const squadre = [
+"Andrea & Luca",
+"Samuel & Gianluca",
+"Laura & Giovanni",
+"Federica & Marco",
+"Stefano & Marika",
+"Matteo & Daniel",
+"Davide & Giorgia",
+"Borsa & Magoni",
+"Sara & Gabriele"
+];
+
+// --- CLASSIFICA ---
+const classifica = {};
+squadre.forEach(s => {
+    classifica[s] = { giocate: 0, vittorie: 0, pareggi: 0, sconfitte: 0, punti: 0 };
+});
+
+const classificaTable = document.querySelector("#classifica tbody");
+function aggiornaTabellaClassifica() {
+    classificaTable.innerHTML = "";
+    const ordinata = Object.entries(classifica).sort((a,b)=>b[1].punti - a[1].punti);
+    ordinata.forEach(([nome, d]) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td>${nome}</td>
+            <td>${d.giocate}</td>
+            <td>${d.vittorie}</td>
+            <td>${d.pareggi}</td>
+            <td>${d.sconfitte}</td>
+            <td>${d.punti}</td>`;
+        classificaTable.appendChild(tr);
+    });
+}
+aggiornaTabellaClassifica();
+
+// --- CALENDARIO ---
+const calendario = document.querySelector("#calendario tbody");
+let numPartita = 1;
+
+function aggiungiPartita(casa, trasferta) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+        <td>${numPartita++}</td>
+        <td class="casa">${casa}</td>
+        <td class="trasferta">${trasferta}</td>
+        <td>
+            <input type="number" min="0" placeholder="Gol casa"> -
+            <input type="number" min="0" placeholder="Gol trasferta">
+            <button onclick="confermaRisultato(this, '${casa}', '${trasferta}')">
+                ✅
+            </button>
+        </td>
+    `;
+    calendario.appendChild(tr);
+}
+
+// GENERA ANDATA + RITORNO (opzione B)
+for (let i = 0; i < squadre.length; i++) {
+    for (let j = i + 1; j < squadre.length; j++) {
+        const A = squadre[i];
+        const B = squadre[j];
+
+        // ANDATA → A in casa (blu) - B in trasferta (rosso)
+        aggiungiPartita(A, B);
+
+        // RITORNO → B in casa (blu) - A in trasferta (rosso)
+        aggiungiPartita(B, A);
+    }
+}
+
+// --- GESTIONE RISULTATO ---
+function confermaRisultato(btn, casa, trasferta) {
+    const inputs = btn.parentNode.querySelectorAll("input");
+    const golCasa = parseInt(inputs[0].value);
+    const golTrasferta = parseInt(inputs[1].value);
+
+    if (isNaN(golCasa) || isNaN(golTrasferta)) {
+        alert("Inserisci tutti i goal!");
+        return;
+    }
+
+    classifica[casa].giocate++;
+    classifica[trasferta].giocate++;
+
+    if (golCasa > golTrasferta) {
+        classifica[casa].vittorie++; classifica[casa].punti += 3;
+        classifica[trasferta].sconfitte++;
+    } else if (golCasa < golTrasferta) {
+        classifica[trasferta].vittorie++; classifica[trasferta].punti += 3;
+        classifica[casa].sconfitte++;
+    } else {
+        classifica[casa].pareggi++; classifica[casa].punti += 1;
+        classifica[trasferta].pareggi++; classifica[trasferta].punti += 1;
+    }
+
+    inputs[0].disabled = true;
+    inputs[1].disabled = true;
+    btn.disabled = true;
+
+    aggiornaTabellaClassifica();
+}
+</script>
+
+</body>
+</html>
